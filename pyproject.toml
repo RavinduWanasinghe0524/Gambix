@@ -59,7 +59,7 @@ dev = [
   # Linting / formatting
   "ruff>=0.4",
   # Mutation testing
-  "mutmut>=3.1",
+  "mutmut>=3.10,<4",
   # Browser UI testing
   "playwright>=1.44",
   # Type stubs
@@ -135,5 +135,7 @@ fail_under = 85
 # Mutmut — mutation testing (runs only on symbolic detectors)
 # ---------------------------------------------------------------------------
 [tool.mutmut]
-paths_to_mutate = "gambix/symbolic/"
-tests_dir = "tests/symbolic/"
+source_paths = ["gambix/symbolic/"]
+also_copy = ["gambix/__init__.py"]
+pytest_add_cli_args = ["-o", "addopts="]
+pytest_add_cli_args_test_selection = ["tests/symbolic/"]

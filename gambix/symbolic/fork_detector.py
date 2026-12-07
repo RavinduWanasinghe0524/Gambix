@@ -86,7 +86,9 @@ def detect_forks(board: chess.Board) -> list[ForkEvidence]:
             if len(victims) >= 2:
                 results.append(
                     ForkEvidence(
-                        forking_side="white" if forking_side == chess.WHITE else "black",
+                        forking_side="white"
+                        if forking_side == chess.WHITE
+                        else "black",
                         forking_square=chess.square_name(forking_sq),
                         forked_squares=[chess.square_name(sq) for sq in victims],
                         attacks_king=attacks_king,

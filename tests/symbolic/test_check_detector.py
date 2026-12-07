@@ -21,13 +21,14 @@ import chess
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from pydantic import ValidationError
 
 from gambix.symbolic import CheckEvidence, detect_check
-
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def board_from_fen(fen: str) -> chess.Board:
     return chess.Board(fen)
@@ -78,7 +79,6 @@ class TestSingleCheck:
         assert ev.is_checkmate is False
         assert "h4" in ev.checking_pieces
         assert len(ev.checking_pieces) == 1
-
 
     def test_black_king_in_check(self) -> None:
         """White rook on e1 checks the black king on e8."""
@@ -196,12 +196,12 @@ class TestEvidenceModel:
             is_double_check=False,
             is_checkmate=False,
         )
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             ev.side_in_check = "black"  # type: ignore[misc]
 
     def test_checking_pieces_min_length(self) -> None:
         """checking_pieces must have at least one entry."""
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             CheckEvidence(
                 side_in_check="white",
                 checking_pieces=[],
