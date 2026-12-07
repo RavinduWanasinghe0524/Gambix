@@ -1,44 +1,32 @@
 """
-CI gate: enforce mutation score > 80% on gambix/symbolic/.
+CI gate: enforce a mutation score of at least 80% on gambix/symbolic/.
 
-Parses mutmut's result output and fails if the kill rate is below threshold.
+Reads Mutmut's CI stats and fails if the kill rate is below threshold.
 
 Exit 0 = pass, Exit 1 = fail.
 """
 
 from __future__ import annotations
 
-import subprocess
+import json
 import sys
+from pathlib import Path
 
 THRESHOLD = 0.80  # 80% kill rate required
 
 
 def main() -> None:
-    result = subprocess.run(
-        ["mutmut", "results"],
-        capture_output=True,
-        text=True,
-    )
-    output = result.stdout + result.stderr
-
-    # Parse mutmut summary line, e.g.:
-    # "Survived: 5, Killed: 42, Total: 47"
-    survived = 0
-    killed = 0
-    for line in output.splitlines():
-        line_lower = line.lower()
-        if "survived" in line_lower and "killed" in line_lower:
-            parts = line.replace(",", "").split()
-            for i, p in enumerate(parts):
-                if p.lower() == "survived:":
-                    survived = int(parts[i + 1])
-                elif p.lower() == "killed:":
-                    killed = int(parts[i + 1])
+    stats_path = Path("mutants/mutmut-cicd-stats.json")
+    try:
+        stats = json.loads(stats_path.read_text(encoding="utf-8"))
+        killed = stats["killed"]
+        survived = stats["survived"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit(f"[FAIL] Could not read Mutmut stats from {stats_path}: {error}")
 
     total = survived + killed
     if total == 0:
-        print("[WARN] mutmut returned zero mutants - check paths_to_mutate config.")
+        print("[FAIL] Mutmut returned no killed or surviving mutants.")
         sys.exit(1)
 
     kill_rate = killed / total

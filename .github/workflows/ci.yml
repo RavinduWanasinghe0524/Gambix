@@ -118,8 +118,9 @@ jobs:
 
       - name: Run mutmut on gambix/symbolic/
         run: |
-          mutmut run --paths-to-mutate gambix/symbolic/ --tests-dir tests/symbolic/
+          mutmut run
           mutmut results
+          mutmut export-cicd-stats
 
-      - name: Enforce mutation score > 80%
+      - name: Enforce mutation score of at least 80%
         run: python scripts/ci/check_mutation_score.py
