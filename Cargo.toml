@@ -1,0 +1,13 @@
+[package]
+name = "gambix"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+getrandom = "0.3"
+pgn-reader = "0.26"
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+shakmaty = "0.27"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util", "process", "time", "sync"] }

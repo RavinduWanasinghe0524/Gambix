@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Gambix · Analysis board</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #edf1ed;
+      --paper: #162224;
+      --line: #495959;
+      --accent: #ffc86f;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        16px/1.5 "Source Sans 3",
+        "Segoe UI",
+        sans-serif;
+    }
+    main {
+      max-width: 1080px;
+      margin: auto;
+      padding: 24px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+      font:
+        700 24px "STIX Two Text",
+        Georgia,
+        serif;
+    }
+    h1 {
+      font:
+        500 clamp(32px, 5vw, 54px) / 1.1 "STIX Two Text",
+        Georgia,
+        serif;
+      margin: 26px 0;
+    }
+    h2 {
+      font:
+        500 24px Georgia,
+        serif;
+      margin: 22px 0 8px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr);
+      gap: 32px;
+    }
+    #board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: 100%;
+      aspect-ratio: 1;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+    button,
+    select,
+    input {
+      background: #263639;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      border-radius: 4px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--accent);
+      z-index: 1;
+    }
+    #board button {
+      border: 0;
+      border-radius: 0;
+      position: relative;
+      padding: 0;
+      background: #cadaca;
+      color: #162224;
+      font:
+        clamp(22px, 6.5vw, 58px) / 1 "DejaVu Sans",
+        "Segoe UI Symbol",
+        sans-serif;
+    }
+    #board .dark {
+      background: #77958a;
+    }
+    #board .selected {
+      box-shadow: inset 0 0 0 4px #a35f00;
+    }
+    #board .target:after {
+      content: "";
+      position: absolute;
+      right: 10%;
+      top: 10%;
+      border: 3px solid #704900;
+      border-radius: 50%;
+      width: 12%;
+      aspect-ratio: 1;
+    }
+    .coord {
+      font: 10px sans-serif;
+      position: absolute;
+      bottom: 2px;
+      left: 3px;
+    }
+    .controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    label {
+      display: block;
+    }
+    input {
+      width: 100%;
+    }
+    p,
+    ul {
+      margin: 6px 0;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    #message {
+      color: var(--accent);
+      min-height: 1.5em;
+    }
+    @media (max-width: 720px) {
+      main {
+        padding: 14px;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      #board button {
+        font-size: 9vw;
+      }
+    }
+  </style>
+  <main>
+    <header>Gambix</header>
+    <h1>Analysis board</h1>
+    <div class="layout">
+      <section>
+        <div id="board" aria-label="Chessboard"></div>
+        <div class="controls">
+          <button id="back">← Back</button><button id="next">Forward →</button
+          ><button id="flip">Flip board</button>
+        </div>
+        <label for="promotion">Promote to</label
+        ><select id="promotion">
+          <option value="q">Queen</option>
+          <option value="r">Rook</option>
+          <option value="b">Bishop</option>
+          <option value="n">Knight</option>
+        </select>
+        <h2>Practice</h2>
+        <div class="controls">
+          <select id="theme" aria-label="Practice theme">
+            <option value="mate">Mate in one</option>
+            <option value="fork">Royal fork</option>
+            <option value="pin">Absolute pin</option>
+          </select><button id="puzzle">Start puzzle</button
+          ><label
+            ><input style="width: auto" type="checkbox" id="computer" />
+            Stockfish plays Black</label
+          >
+        </div>
+        <p id="training" role="status"></p>
+        <h2>Multiplayer</h2>
+        <div class="controls">
+          <button id="newRoom">Create game</button
+          ><button id="match">Find opponent</button
+          ><button id="leave" hidden>Leave game</button>
+        </div>
+        <label id="inviteBox" hidden
+          >Invite link for Black<input id="invite" readonly
+        /></label>
+        <p id="roomStatus" role="status"></p>
+      </section>
+      <aside>
+        <h2 id="turn">Position</h2>
+        <p id="status"></p>
+        <div class="controls">
+          <select id="think" aria-label="Engine search time">
+            <option value="1000">Quick · 1 second</option>
+            <option value="3000">Extended · 3 seconds</option>
+            <option value="8000">Deep · 8 seconds</option>
+          </select>
+          <button id="hint">Ask Stockfish</button
+          ><button id="reply" disabled>Play suggestion</button>
+        </div>
+        <p id="message" role="status"></p>
+        <h2>Tactical evidence</h2>
+        <ul id="facts"></ul>
+        <h2>Move history</h2>
+        <p id="history"></p>
+        <div class="controls">
+          <button id="review">Review moves</button
+          ><button id="export">Export PGN</button>
+        </div>
+        <ol id="reviews" aria-live="polite"></ol>
+        <h2>Position setup</h2>
+        <form id="setup">
+          <label for="fen">FEN</label
+          ><input id="fen" required spellcheck="false" />
+          <div class="controls">
+            <button>Load position</button
+            ><button type="button" id="reset">Starting position</button>
+          </div>
+        </form>
+        <form id="pgnForm">
+          <label for="pgn">Import game (PGN main line)</label
+          ><textarea
+            id="pgn"
+            required
+            rows="3"
+            style="width: 100%; font: inherit"
+          ></textarea
+          ><button>Import game</button>
+        </form>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const pieces = Object.fromEntries(
+      [..."KQRBNPkqrbnp"].map((p, i) => [p, Array.from("♔♕♖♗♘♙♚♛♜♝♞♟")[i]]),
+    );
+    const names = {
+      k: "king",
+      q: "queen",
+      r: "rook",
+      b: "bishop",
+      n: "knight",
+      p: "pawn",
+    };
+    let timeline = [],
+      cursor = 0,
+      selected = "",
+      flipped = false,
+      version = 0,
+      suggestion = "",
+      training = false,
+      puzzleIndex = 0;
+    const exercises = {
+      mate: {
+        prompt: "Find checkmate in one move.",
+        positions: ["7k/5Q2/6K1/8/8/8/8/8 w - - 0 1", "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1"],
+        solved: p => p.check?.is_checkmate,
+        success: "Solved. Checkmate."
+      },
+      fork: {
+        prompt: "Fork the black king and a rook.",
+        positions: ["r3k2r/8/8/3N4/8/8/8/4K3 w kq - 0 1"],
+        solved: p => p.forks.some(f => f.forking_side === "white" && f.attacks_king),
+        success: "Solved. The knight attacks the king and rook together."
+      },
+      pin: {
+        prompt: "Pin the black knight to its king.",
+        positions: ["4k3/8/2n5/8/8/8/4B3/4K3 w - - 0 1"],
+        solved: p => p.pins.some(pin => pin.pinned_square === "c6"),
+        success: "Solved. Moving the knight would expose its king."
+      }
+    };
+    const current = () => timeline[cursor];
+    let room = null,
+      roomState = null,
+      syncing = false;
+    async function post(path, data) {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw Error(await res.text());
+      return res.json();
+    }
+    async function syncRoom(play) {
+      if (!room || syncing) return;
+      syncing = true;
+      try {
+        const state = await post("/rooms/position", {
+          ...room,
+          play,
+          ply: roomState?.moves.length,
+        });
+        if (
+          !roomState ||
+          state.waiting !== roomState.waiting ||
+          state.fen !== roomState.fen ||
+          state.moves.length !== roomState.moves.length
+        ) {
+          const p = await (
+            await fetchResult("/analysis", { fen: state.fen })
+          ).json();
+          if (!roomState) flipped = state.side === "black";
+          roomState = state;
+          timeline = [p];
+          cursor = 0;
+          enter();
+        }
+        el("roomStatus").textContent =
+          "Playing as " +
+          state.side +
+          ". " +
+          (state.waiting
+            ? "Searching for an opponent…"
+            : current().moves.length
+              ? current().turn === state.side
+                ? "Your move."
+                : "Waiting for opponent."
+              : "Game over.");
+      } catch (error) {
+        el("roomStatus").textContent = error.message;
+      } finally {
+        syncing = false;
+      }
+    }
+    function join(credentials) {
+      room = credentials;
+      training = false;
+      el("computer").checked = false;
+      el("leave").hidden = false;
+      for (const id of [
+        "newRoom",
+        "match",
+        "puzzle",
+        "computer",
+        "reset",
+        "fen",
+        "promotion",
+      ])
+        el(id).disabled = id !== "promotion";
+      el("setup").hidden = true;
+      el("pgnForm").hidden = true;
+      syncRoom();
+    }
+    el("newRoom").onclick = async () => {
+      el("match").disabled = el("newRoom").disabled = true;
+      try {
+        const r = await post("/rooms/new", {});
+        location.hash = new URLSearchParams({ id: r.id, seat: r.white });
+        const link = new URL(location.href);
+        link.hash = new URLSearchParams({ id: r.id, seat: r.black });
+        el("invite").value = link.href;
+        el("inviteBox").hidden = false;
+        join({ id: r.id, seat: r.white });
+      } catch (error) {
+        el("roomStatus").textContent = error.message;
+        el("match").disabled = el("newRoom").disabled = false;
+      }
+    };
+    el("match").onclick = async () => {
+      el("match").disabled = el("newRoom").disabled = true;
+      try {
+        const seat = await post("/rooms/match", {});
+        location.hash = new URLSearchParams(seat);
+        join(seat);
+      } catch (error) {
+        el("roomStatus").textContent = error.message;
+        el("match").disabled = el("newRoom").disabled = false;
+      }
+    };
+    el("leave").onclick = () =>
+      location.replace(location.pathname + "?analysis");
+    setInterval(() => syncRoom(), 1500);
+    async function fetchResult(path, params) {
+      const response = await fetch(path + "?" + new URLSearchParams(params));
+      if (!response.ok) throw Error(await response.text());
+      return response;
+    }
+    async function load(params = {}, append = false) {
+      const token = ++version;
+      try {
+        const data = await (await fetchResult("/analysis", params)).json();
+        if (token !== version) return;
+        timeline = append ? [...timeline.slice(0, cursor + 1), data] : [data];
+        cursor = timeline.length - 1;
+        enter();
+        if (
+          !training &&
+          el("computer").checked &&
+          data.turn === "black" &&
+          data.moves.length
+        )
+          hint(true);
+      } catch (error) {
+        if (token === version) el("message").textContent = error.message;
+      }
+    }
+    function enter() {
+      ++version;
+      selected = "";
+      suggestion = "";
+      el("message").textContent = "";
+      el("reply").disabled = true;
+      el("reviews").replaceChildren();
+      render();
+    }
+    function choose(square) {
+      if (roomState?.waiting) return;
+      if (room && (!roomState || current().turn !== roomState.side)) return;
+      if (training && cursor > 0) return;
+      const moves = current().moves.filter((m) =>
+        m.startsWith(selected + square),
+      );
+      if (selected && moves.length) {
+        const move = moves.find(
+          (m) => m.length === 4 || m.endsWith(el("promotion").value),
+        );
+        if (room) syncRoom(move);
+        else load({ fen: current().fen, play: move }, true);
+      } else {
+        selected =
+          selected !== square &&
+          current().moves.some((m) => m.startsWith(square))
+            ? square
+            : "";
+        render();
+      }
+    }
+    function render() {
+      const p = current(),
+        board = el("board");
+      el("training").textContent = training
+        ? cursor && training.solved(p)
+          ? training.success
+          : cursor
+            ? "Try again. Go back one move."
+            : training.prompt
+        : "";
+      const cells = [
+        ...p.fen
+          .split(" ")[0]
+          .replaceAll("/", "")
+          .replace(/\d/g, (n) => ".".repeat(Number(n))),
+      ];
+      board.replaceChildren();
+      for (let i = 0; i < 64; i++) {
+        const j = flipped ? 63 - i : i,
+          file = j % 8,
+          rank = 8 - Math.floor(j / 8);
+        const sq = "abcdefgh"[file] + rank,
+          piece = cells[j],
+          btn = document.createElement("button");
+        const target =
+          selected && p.moves.some((m) => m.startsWith(selected + sq));
+        btn.className = [
+          (file + rank) % 2 ? "dark" : "",
+          sq === selected ? "selected" : "",
+          target ? "target" : "",
+        ].join(" ");
+        const desc =
+          piece === "."
+            ? "empty"
+            : (piece === piece.toUpperCase() ? "white " : "black ") +
+              names[piece.toLowerCase()];
+        btn.setAttribute(
+          "aria-label",
+          sq + " " + desc + (target ? ", legal destination" : ""),
+        );
+        btn.setAttribute("aria-pressed", sq === selected);
+        btn.textContent = pieces[piece] || "";
+        const coord = document.createElement("span");
+        coord.className = "coord";
+        coord.textContent = sq;
+        btn.append(coord);
+        btn.onclick = () => {
+          choose(sq);
+          board.querySelector('[aria-label^="' + sq + ' "]')?.focus();
+        };
+        board.append(btn);
+      }
+      el("turn").textContent =
+        p.turn[0].toUpperCase() + p.turn.slice(1) + " to move";
+      el("status").textContent = p.check?.is_checkmate
+        ? "Checkmate"
+        : p.stalemate
+          ? "Stalemate"
+          : p.check
+            ? "In check"
+            : p.moves.length + " legal moves";
+      el("hint").disabled = !!room || !p.moves.length;
+      el("review").disabled = !cursor;
+      el("export").disabled = !!room;
+      const facts = [];
+      if (p.check)
+        facts.push(
+          (p.check.is_double_check ? "Double check" : "Check") +
+            " from " +
+            p.check.checking_pieces.join(", ") +
+            ".",
+        );
+      for (const x of p.pins)
+        facts.push(
+          x.pinner_square +
+            " pins " +
+            x.pinned_square +
+            " to the king on " +
+            x.shielded_square +
+            ".",
+        );
+      for (const x of p.forks)
+        facts.push(
+          x.forking_square + " forks " + x.forked_squares.join(" and ") + ".",
+        );
+      for (const x of p.hanging)
+        facts.push(
+          x.hanging_square +
+            " has " +
+            x.attacker_count +
+            " attackers and " +
+            x.defender_count +
+            " defenders.",
+        );
+      el("facts").replaceChildren(
+        ...(facts.length ? facts : ["No tactical patterns detected."]).map(
+          (s) => {
+            const li = document.createElement("li");
+            li.textContent = s;
+            return li;
+          },
+        ),
+      );
+      el("history").textContent =
+        timeline
+          .slice(1, cursor + 1)
+          .map((x, i) => {
+            const fields = timeline[i].fen.split(" ");
+            return (
+              (fields[1] === "w"
+                ? fields[5] + ". "
+                : i === 0
+                  ? fields[5] + "… "
+                  : "") + x.played
+            );
+          })
+          .join(" ") || "Initial position";
+      if (roomState)
+        el("history").textContent =
+          roomState.moves
+            .map((san, i) => (i % 2 === 0 ? i / 2 + 1 + ". " : "") + san)
+            .join(" ") || "Initial position";
+      el("back").disabled = cursor === 0;
+      el("next").disabled = cursor === timeline.length - 1;
+      el("fen").value = p.fen;
+    }
+    async function hint(autoPlay = false) {
+      const token = version;
+      el("message").textContent = "Stockfish is calculating…";
+      try {
+        const line = await (
+          await fetchResult("/engine", {
+            fen: current().fen,
+            think_ms: el("think").value,
+          })
+        ).json();
+        if (token !== version) return;
+        const move = line.best_move;
+        if (!current().moves.includes(move))
+          throw Error("Engine returned no legal suggestion.");
+        suggestion = move;
+        const evaluation =
+          line.score == null
+            ? ""
+            : line.score_unit === "mate"
+              ? "Mate score " + line.score
+              : "Evaluation " + (line.score / 100).toFixed(2) + " pawns";
+        el("message").textContent = [
+          "Stockfish suggests " + move,
+          evaluation && evaluation + " for " + current().turn,
+          line.depth && "Depth " + line.depth,
+          line.variation.join(" "),
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        el("reply").disabled = false;
+        if (autoPlay) load({ fen: current().fen, play: move }, true);
+      } catch (error) {
+        if (token === version) el("message").textContent = error.message;
+      }
+    }
+    el("hint").onclick = () => hint();
+    el("computer").onchange = () => {
+      if (
+        current() &&
+        !training &&
+        el("computer").checked &&
+        current().turn === "black" &&
+        current().moves.length
+      )
+        hint(true);
+      else ++version;
+    };
+    el("puzzle").onclick = () => {
+      training = exercises[el("theme").value];
+      el("computer").checked = false;
+      const positions = training.positions;
+      load({ fen: positions[puzzleIndex++ % positions.length] });
+    };
+    el("reply").onclick = () =>
+      load({ fen: current().fen, play: suggestion }, true);
+    el("review").onclick = async () => {
+      const token = ++version,
+        list = el("reviews");
+      list.replaceChildren();
+      el("review").disabled = true;
+      try {
+        for (let i = 0; i < cursor; i++) {
+          el("message").textContent =
+            "Reviewing move " + (i + 1) + " of " + cursor + "…";
+          const before = timeline[i],
+            after = timeline[i + 1];
+          const line = await (
+            await fetchResult("/engine", {
+              fen: before.fen,
+              think_ms: el("think").value,
+            })
+          ).json();
+          if (token !== version) return;
+          const best = await (
+            await fetchResult("/analysis", {
+              fen: before.fen,
+              play: line.best_move,
+            })
+          ).json();
+          if (token !== version) return;
+          const row = document.createElement("li");
+          const details = [
+            after.played +
+              (after.fen === best.fen
+                ? " — engine choice"
+                : " · Stockfish preferred " + best.played),
+          ];
+          if (after.check?.is_checkmate) details.push("Checkmate.");
+          else if (after.check)
+            details.push(
+              "Check from " + after.check.checking_pieces.join(" and ") + ".",
+            );
+          for (const fork of after.forks) {
+            if (
+              fork.forking_side === before.turn &&
+              !before.forks.some(
+                (f) =>
+                  f.forking_square === fork.forking_square &&
+                  f.forked_squares.join() === fork.forked_squares.join(),
+              )
+            )
+              details.push(
+                "New fork from " +
+                  fork.forking_square +
+                  " on " +
+                  fork.forked_squares.join(" and ") +
+                  ".",
+              );
+          }
+          for (const pin of after.pins) {
+            if (
+              pin.pinned_side === after.turn &&
+              !before.pins.some(
+                (p) =>
+                  p.pinner_square === pin.pinner_square &&
+                  p.pinned_square === pin.pinned_square,
+              )
+            )
+              details.push(
+                pin.pinner_square +
+                  " pins " +
+                  pin.pinned_square +
+                  " to the king.",
+              );
+          }
+          row.textContent = details.join(" ");
+          list.append(row);
+        }
+        el("message").textContent = "Review complete.";
+      } catch (error) {
+        if (token === version) el("message").textContent = error.message;
+      } finally {
+        if (token === version) el("review").disabled = false;
+      }
+    };
+    el("export").onclick = () => {
+      if (!current()) return;
+      const p = current(),
+        result = p.result || "*";
+      const moves = cursor
+        ? el("history").textContent.replaceAll("…", "...")
+        : "";
+      const tags = [
+        '[Event "Gambix analysis"]',
+        '[Result "' + result + '"]',
+        '[SetUp "1"]',
+        '[FEN "' + timeline[0].fen + '"]',
+      ];
+      const file = new Blob(
+        [tags.join("\n") + "\n\n" + (moves + " " + result).trim() + "\n"],
+        { type: "application/x-chess-pgn" },
+      );
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      link.download = "gambix.pgn";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
+    el("setup").onsubmit = (e) => {
+      e.preventDefault();
+      training = false;
+      load({ fen: el("fen").value.trim() });
+    };
+    el("reset").onclick = () => {
+      training = false;
+      load();
+    };
+    el("back").onclick = () => {
+      cursor--;
+      enter();
+    };
+    el("next").onclick = () => {
+      cursor++;
+      enter();
+    };
+    el("flip").onclick = () => {
+      flipped = !flipped;
+      if (current()) render();
+    };
+    const invitation = new URLSearchParams(location.hash.slice(1));
+    el("pgnForm").onsubmit = async (event) => {
+      event.preventDefault();
+      const token = ++version;
+      try {
+        const response = await fetch("/import", {
+          method: "POST",
+          body: el("pgn").value,
+        });
+        if (!response.ok) throw Error(await response.text());
+        const states = await response.json();
+        if (token !== version) return;
+        training = false;
+        timeline = states;
+        cursor = states.length - 1;
+        enter();
+      } catch (error) {
+        if (token === version) el("message").textContent = error.message;
+      }
+    };
+    if (invitation.has("id") && invitation.has("seat"))
+      join({ id: invitation.get("id"), seat: invitation.get("seat") });
+    else load();
+  </script>
+</html>
