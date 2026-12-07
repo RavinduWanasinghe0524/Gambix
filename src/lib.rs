@@ -1,4 +1,7 @@
 //! Board-grounded tactical evidence for standard chess.
+
+pub mod analysis;
+
 use serde::Serialize;
 use shakmaty::{attacks, Bitboard, Chess, Color, Position, Role};
 

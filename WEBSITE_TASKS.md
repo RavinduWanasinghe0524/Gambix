@@ -8,14 +8,14 @@ Gambix application code will use Rust. Stockfish will run as a separate engine. 
 
 ## Starting point
 
-The working tree contains a Rust tactical library, an HTTP service, a browser-board prototype, PGN and FEN handling, a Stockfish adapter, practice exercises, and in-memory multiplayer rooms. The prototype currently uses handwritten browser JavaScript. The existing Python suite passed all 86 tests. Rust build verification, browser acceptance tests, and public deployment are open.
+The repository contains a Rust tactical library, an HTTP service, a browser-board prototype, PGN and FEN handling, a Stockfish adapter, practice exercises, and in-memory multiplayer rooms. The prototype currently uses handwritten browser JavaScript. Browser acceptance tests and public deployment are open.
 
 ## 1. Establish a reproducible Rust build
 
 - [x] Organize the Rust library, server modules, and web files. Document their locations in [Project structure](docs/PROJECT_STRUCTURE.md).
 - [x] Build the checked-in lockfile from a fresh environment and run the Rust tests in CI.
-- [ ] Compare checks, pins, forks, hanging pieces, and legal moves against the Python reference on at least 120 reproducible positions. Include castling, en passant, promotion, double check, checkmate, and stalemate fixtures.
-- [ ] Separate reusable chess logic from HTTP handlers and presentation so a later native app can call the same library.
+- [x] Compare checks, pins, forks, hanging pieces, and legal moves against the Python reference on at least 120 reproducible positions. Include castling, en passant, promotion, double check, checkmate, and stalemate fixtures.
+- [x] Separate reusable chess logic from HTTP handlers and presentation so a later native app can call the same library.
 
 **Done when** a fresh checkout passes the build and parity checks without relying on a developer's temporary toolchain.
 
@@ -56,4 +56,4 @@ The working tree contains a Rust tactical library, an HTTP service, a browser-bo
 - [ ] **Learning and community.** Add shared studies, opening exploration, tournaments, and player profiles in order of observed demand.
 - [ ] **Native app.** After the website is deployed and the core API is stable, reuse the Rust chess library and test the same positions on the first native target.
 
-The immediate implementation task is milestone 1. The first public deployment is milestone 4. Multiplayer and account work can ship independently after the analysis website is live.
+The next milestone is the Rust web board. The first public deployment is milestone 4. Multiplayer and account work can ship independently after the analysis website is live.
