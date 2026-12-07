@@ -8,7 +8,7 @@ Gambix application code will use Rust. Stockfish will run as a separate engine. 
 
 ## Starting point
 
-The working tree contains a Rust tactical library, an HTTP service, a browser-board prototype, PGN and FEN handling, a Stockfish adapter, practice exercises, and in-memory multiplayer rooms. The prototype currently uses handwritten browser JavaScript. The existing Python suite passed all 86 tests. Rust build verification, browser acceptance tests, and public deployment are open.
+The repository contains a Rust tactical library, an HTTP service, a browser-board prototype, PGN and FEN handling, a Stockfish adapter, practice exercises, and in-memory multiplayer rooms. The prototype currently uses handwritten browser JavaScript. Browser acceptance tests and public deployment are open.
 
 ## 1. Establish a reproducible Rust build
 

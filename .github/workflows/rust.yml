@@ -7,5 +7,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - run: cargo fmt --check
       - run: cargo test --locked
+      - run: cargo build --locked
+      - name: Compare Rust analysis with Python
+        timeout-minutes: 2
+        run: |
+          python -m pip install python-chess==1.999 "pydantic>=2.7,<3"
+          python -m scripts.ci.check_rust_parity target/debug/gambix
