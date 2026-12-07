@@ -33,12 +33,14 @@ def detect_check(board: chess.Board) -> CheckEvidence | None:
     Examples
     --------
     >>> import chess
-    >>> board = chess.Board("rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3")
+    >>> board = chess.Board(
+    ...     "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3"
+    ... )
     >>> ev = detect_check(board)
     >>> ev.side_in_check
     'white'
     >>> ev.is_checkmate
-    False
+    True
     """
     if not board.is_check():
         return None

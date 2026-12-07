@@ -65,10 +65,11 @@ def detect_pins(board: chess.Board) -> list[PinEvidence]:
             continue  # pragma: no cover
 
         # Iterate over every sliding piece of the opponent.
-        for pinner_sq in board.pieces(chess.BISHOP, pinner_side) | \
-                         board.pieces(chess.ROOK, pinner_side) | \
-                         board.pieces(chess.QUEEN, pinner_side):
-
+        for pinner_sq in (
+            board.pieces(chess.BISHOP, pinner_side)
+            | board.pieces(chess.ROOK, pinner_side)
+            | board.pieces(chess.QUEEN, pinner_side)
+        ):
             pinner_piece = board.piece_at(pinner_sq)
             if pinner_piece is None:
                 continue  # pragma: no cover
@@ -82,14 +83,18 @@ def detect_pins(board: chess.Board) -> list[PinEvidence]:
             # Verify the slider can actually attack along this ray
             # (bishops only on diagonals, rooks only on ranks/files).
             piece_type = pinner_piece.piece_type
-            king_file, king_rank = chess.square_file(king_sq), chess.square_rank(king_sq)
-            pin_file, pin_rank = chess.square_file(pinner_sq), chess.square_rank(pinner_sq)
+            king_file, king_rank = (
+                chess.square_file(king_sq),
+                chess.square_rank(king_sq),
+            )
+            pin_file, pin_rank = (
+                chess.square_file(pinner_sq),
+                chess.square_rank(pinner_sq),
+            )
 
             same_rank = king_rank == pin_rank
             same_file = king_file == pin_file
-            same_diag = (
-                abs(king_file - pin_file) == abs(king_rank - pin_rank)
-            )
+            same_diag = abs(king_file - pin_file) == abs(king_rank - pin_rank)
 
             if piece_type == chess.ROOK and not (same_rank or same_file):
                 continue
@@ -99,8 +104,7 @@ def detect_pins(board: chess.Board) -> list[PinEvidence]:
 
             # Count pieces of the pinned_side in the between squares.
             friendly_in_between = [
-                sq for sq in between
-                if board.color_at(sq) == pinned_side
+                sq for sq in between if board.color_at(sq) == pinned_side
             ]
             # Count all pieces (any colour) in between.
             total_in_between = [sq for sq in between if board.piece_at(sq) is not None]

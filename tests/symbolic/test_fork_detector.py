@@ -24,6 +24,7 @@ import chess
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from pydantic import ValidationError
 
 from gambix.symbolic import ForkEvidence, detect_forks
 
@@ -183,11 +184,11 @@ class TestForkEvidenceModel:
             forked_squares=["c7", "e7"],
             attacks_king=False,
         )
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             ev.forking_side = "black"  # type: ignore[misc]
 
     def test_forked_squares_min_length(self) -> None:
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             ForkEvidence(
                 forking_side="white",
                 forking_square="d5",

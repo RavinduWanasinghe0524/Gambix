@@ -22,6 +22,7 @@ import chess
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from pydantic import ValidationError
 
 from gambix.symbolic import HangingPieceEvidence, detect_hanging_pieces
 
@@ -76,13 +77,17 @@ class TestHangingPieces:
         """Black queen d5 attacked by white rook d1, no defenders."""
         board = board_from_fen("4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1")
         results = detect_hanging_pieces(board)
-        assert any(r.hanging_square == "d5" and r.piece_value_cp == 900 for r in results)
+        assert any(
+            r.hanging_square == "d5" and r.piece_value_cp == 900 for r in results
+        )
 
     def test_undefended_bishop(self) -> None:
         """White bishop f4 attacked by black knight e6, no defenders."""
         board = board_from_fen("4k3/8/4n3/8/5B2/8/8/4K3 w - - 0 1")
         results = detect_hanging_pieces(board)
-        assert any(r.hanging_square == "f4" and r.piece_value_cp == 300 for r in results)
+        assert any(
+            r.hanging_square == "f4" and r.piece_value_cp == 300 for r in results
+        )
 
     def test_undefended_rook(self) -> None:
         """White rook e5 attacked by two black pieces from different directions."""
@@ -97,8 +102,8 @@ class TestHangingPieces:
 
     def test_attacker_outnumbers_defender(self) -> None:
         """Two attackers vs one defender → hanging."""
-        # White knight e5: attacked by black queen h5 (rank) and black bishop b2 (diagonal),
-        # defended only by white rook e1.
+        # The black queen on h5 and bishop on b2 attack the knight on e5.
+        # The white rook on e1 is its only defender.
         board = board_from_fen("6k1/8/8/4N2q/8/8/1b6/4RK2 w - - 0 1")
         results = detect_hanging_pieces(board)
         ne5 = next((r for r in results if r.hanging_square == "e5"), None)
@@ -117,10 +122,10 @@ class TestKingsNotHanging:
         # Black king on h8 attacked by white rook h1 (that's check, not hanging)
         board = board_from_fen("7k/8/8/8/8/8/8/6RK b - - 0 1")
         results = detect_hanging_pieces(board)
-        assert not any(r.hanging_square in ("h8", "h1") and r.piece_value_cp == 20000
-                       for r in results)
-        king_squares = {"a1", "b1", "c1", "d1", "e1", "f1", "g1", "h1",
-                        "a8", "b8", "c8", "d8", "e8", "f8", "g8", "h8"}
+        assert not any(
+            r.hanging_square in ("h8", "h1") and r.piece_value_cp == 20000
+            for r in results
+        )
         for r in results:
             piece = board.piece_at(chess.parse_square(r.hanging_square))
             assert piece is not None
@@ -136,8 +141,7 @@ class TestBothSides:
     def test_both_sides_have_hanging_pieces(self) -> None:
         """Both white and black have at least one hanging piece."""
         # White knight e5: attacked by black pawn d6, not defended.
-        # Black bishop c6: attacked by white knight e5 (Nc5 attacks d7,b7,a5,e4 but NOT c6 from e5).
-        # Use: Black bishop g4 attacked by white pawn h3, not defended.
+        # The white pawn on h3 attacks the undefended black bishop on g4.
         board = board_from_fen("4k3/8/3p4/4N3/6b1/7P/8/4K3 w - - 0 1")
         results = detect_hanging_pieces(board)
         sides = {r.hanging_side for r in results}
@@ -151,13 +155,24 @@ class TestBothSides:
 
 
 class TestPieceValues:
-    @pytest.mark.parametrize("fen,square,expected_cp", [
-        ("4k3/8/3p4/4N3/8/8/8/4K3 w - - 0 1",  "e5", 300),  # knight
-        ("4k3/8/3p4/4B3/8/8/8/4K3 w - - 0 1",  "e5", 300),  # bishop
-        ("6k1/8/8/3q4/8/8/8/3RK3 b - - 0 1",   "d5", 900),  # queen attacked by rook, no defenders
-        ("6k1/8/8/8/3R4/8/1q6/5K2 w - - 0 1",  "d4", 500),  # rook attacked by queen, no defenders
-        ("3r2k1/8/8/3Q4/8/8/8/5K2 b - - 0 1",  "d5", 900),  # queen attacked by rook
-    ])
+    @pytest.mark.parametrize(
+        "fen,square,expected_cp",
+        [
+            ("4k3/8/3p4/4N3/8/8/8/4K3 w - - 0 1", "e5", 300),  # knight
+            ("4k3/8/3p4/4B3/8/8/8/4K3 w - - 0 1", "e5", 300),  # bishop
+            (
+                "6k1/8/8/3q4/8/8/8/3RK3 b - - 0 1",
+                "d5",
+                900,
+            ),  # queen attacked by rook, no defenders
+            (
+                "6k1/8/8/8/3R4/8/1q6/5K2 w - - 0 1",
+                "d4",
+                500,
+            ),  # rook attacked by queen, no defenders
+            ("3r2k1/8/8/3Q4/8/8/8/5K2 b - - 0 1", "d5", 900),  # queen attacked by rook
+        ],
+    )
     def test_piece_value_cp(self, fen: str, square: str, expected_cp: int) -> None:
         board = board_from_fen(fen)
         results = detect_hanging_pieces(board)
@@ -180,7 +195,7 @@ class TestHangingEvidenceModel:
             attacker_count=1,
             defender_count=0,
         )
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             ev.hanging_side = "black"  # type: ignore[misc]
 
 

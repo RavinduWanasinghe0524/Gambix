@@ -22,6 +22,7 @@ import chess
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from pydantic import ValidationError
 
 from gambix.symbolic import PinEvidence, detect_pins
 
@@ -53,7 +54,7 @@ class TestNoPin:
         # Use: White king e1, black queen a5; white knight b4 (blocks), white rook b1
         # queen a5 → king e1 diagonal: b4 in between. But another piece on c3 also.
         board = board_from_fen("4k3/8/8/q7/1n6/2P5/8/4K3 w - - 0 1")
-        # queen a5 attacks e1 diagonally; b4(knight) AND c3(pawn) are between → not a pin
+        # Both the knight on b4 and pawn on c3 block the a5–e1 diagonal.
         assert detect_pins(board) == []
 
     def test_two_pieces_between_slider_and_king(self) -> None:
@@ -173,7 +174,6 @@ class TestMultiplePins:
         assert "black" in sides
 
 
-
 # ---------------------------------------------------------------------------
 # Evidence model
 # ---------------------------------------------------------------------------
@@ -188,7 +188,7 @@ class TestPinEvidenceModel:
             shielded_square="e1",
             is_absolute=True,
         )
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             ev.pinned_side = "black"  # type: ignore[misc]
 
     def test_is_absolute_always_true(self) -> None:
