@@ -3,7 +3,8 @@ A verified, engine-grounded, graph-neural chess explanation system with zero hal
 
 ## Run the Rust analysis board
 
-See the [website task list](WEBSITE_TASKS.md) for the web-first release plan and acceptance criteria.
+See the [project structure](docs/PROJECT_STRUCTURE.md) for the Rust and web files
+and the [website task list](WEBSITE_TASKS.md) for the web-first release plan.
 
 From the repository root, run `cargo run --release` and open <http://127.0.0.1:7878>.
 The Rust app runs independently of the Python package. Select a piece and a

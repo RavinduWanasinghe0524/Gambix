@@ -1,4 +1,4 @@
-mod rooms;
+mod server;
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -268,8 +268,11 @@ async fn engine(Query(req): Query<Request>) -> Result<Json<EngineLine>, (StatusC
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
     let app = Router::new()
-        .merge(rooms::routes())
-        .route("/", get(|| async { Html(include_str!("board.html")) }))
+        .merge(server::rooms::routes())
+        .route(
+            "/",
+            get(|| async { Html(include_str!("../web/board.html")) }),
+        )
         .route("/analysis", get(analyze))
         .route("/engine", get(engine))
         .route(

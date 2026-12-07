@@ -12,7 +12,8 @@ The working tree contains a Rust tactical library, an HTTP service, a browser-bo
 
 ## 1. Establish a reproducible Rust build
 
-- [ ] Build the checked-in lockfile from a fresh environment and run the Rust tests in CI.
+- [x] Organize the Rust library, server modules, and web files. Document their locations in [Project structure](docs/PROJECT_STRUCTURE.md).
+- [x] Build the checked-in lockfile from a fresh environment and run the Rust tests in CI.
 - [ ] Compare checks, pins, forks, hanging pieces, and legal moves against the Python reference on at least 120 reproducible positions. Include castling, en passant, promotion, double check, checkmate, and stalemate fixtures.
 - [ ] Separate reusable chess logic from HTTP handlers and presentation so a later native app can call the same library.
 
