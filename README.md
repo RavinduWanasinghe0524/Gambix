@@ -1,5 +1,6 @@
 # Gambix
-A verified, engine-grounded, graph-neural chess explanation system with zero hallucinations and a 100% free tech stack.
+Gambix is a chess analysis project that combines Stockfish recommendations with
+rule-based tactical evidence from the board.
 
 ## Run the Rust analysis board
 
