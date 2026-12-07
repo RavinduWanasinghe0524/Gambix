@@ -269,7 +269,10 @@ async fn engine(Query(req): Query<Request>) -> Result<Json<EngineLine>, (StatusC
 async fn main() -> std::io::Result<()> {
     let app = Router::new()
         .merge(server::rooms::routes())
-        .route("/", get(|| async { Html(include_str!("../web/board.html")) }))
+        .route(
+            "/",
+            get(|| async { Html(include_str!("../web/board.html")) }),
+        )
         .route("/analysis", get(analyze))
         .route("/engine", get(engine))
         .route(
