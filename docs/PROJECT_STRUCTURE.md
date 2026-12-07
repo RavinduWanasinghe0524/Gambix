@@ -6,6 +6,7 @@ Gambix/
 ├── Cargo.lock             Resolved Rust dependency versions
 ├── src/
 │   ├── lib.rs             Reusable tactical analysis library
+│   ├── analysis.rs        Position snapshots and PGN replay
 │   ├── main.rs            Web server entry point and current HTTP handlers
 │   └── server/
 │       ├── mod.rs         Server module declarations
@@ -30,7 +31,7 @@ Gambix/
 | Chess library | `src/lib.rs` and modules it exports | Position analysis and evidence reusable by the later native app |
 | Rust web interface | `src/server/` and `web/` | Server-rendered board interactions, templates, styles, and static assets |
 | Stockfish integration | `src/server/` | Engine process, time limits, and request handling |
-| Rust and Python parity | `tests/` and `scripts/ci/` | Compare legal moves and tactical evidence on shared positions |
+| Rust and Python parity | `scripts/ci/check_rust_parity.py` | Compare the analysis endpoint with Python on deterministic positions |
 | Release packaging | Repository root and `.github/workflows/` | Container build and deployment workflow |
 
 The scaffold keeps one Cargo package. Add modules as each feature is implemented. Native app packaging comes after the web release, with the chess library shared between both targets.
